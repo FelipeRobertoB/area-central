@@ -4,14 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#171923">
-  <title>Zona Especial — Calendário do servidor</title>
+  <title>Santuário Elemental — Calendário do servidor</title>
   <style>
     :root { color-scheme: dark; --bg:#11131a; --panel:#1c202b; --muted:#a7afc0; --text:#f4f6fb; --accent:#8b7cff; --green:#35c98a; --red:#ff727c; }
     * { box-sizing:border-box }
     body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; background:radial-gradient(ellipse at top,#292544 0%,var(--bg) 58%); color:var(--text); font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif }
     main { width:min(100%,480px); background:rgba(28,32,43,.96); border:1px solid #34394a; border-radius:22px; padding:26px; box-shadow:0 20px 70px #0007 }
+    .header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px }
     h1 { margin:0 0 6px; font-size:1.55rem }
     .sub { margin:0 0 24px; color:var(--muted); font-size:.94rem }
+    .lang-btn { display:inline-flex; align-items:center; gap:7px; padding:8px 11px; border-radius:11px; border:1px solid #454b60; background:#12151e; color:var(--text); font:600 .82rem/1 inherit; cursor:pointer; white-space:nowrap; transition:border-color .15s, background .15s }
+    .lang-btn:hover { background:#232838; border-color:var(--accent) }
+    .flag { width:20px; height:14px; border-radius:3px; overflow:hidden; flex-shrink:0; display:inline-block; box-shadow:0 0 0 1px #ffffff24 }
     label { display:block; margin:0 0 8px; font-weight:650 }
     input { width:100%; padding:15px 14px; border-radius:12px; border:1px solid #454b60; background:#12151e; color:var(--text); font:inherit; font-size:1.15rem; outline:none }
     input:focus { border-color:var(--accent); box-shadow:0 0 0 3px #8b7cff33 }
@@ -27,19 +31,27 @@
     .day b { display:block; font-size:1rem }
     .day.active { background:#176344; color:#d1fae5; outline:1px solid #35c98a }
     .footer { margin:20px 0 0; color:var(--muted); font-size:.78rem; text-align:center }
-    button { margin-top:14px; width:100%; padding:12px; border:1px solid #50566b; border-radius:11px; background:#292e3b; color:var(--text); font:inherit; cursor:pointer }
-    button:hover { background:#343a4b }
-    @media(max-width:420px) { body{padding:14px} main{padding:20px} .day{font-size:.7rem} }
+    button.action-btn { margin-top:14px; width:100%; padding:12px; border:1px solid #50566b; border-radius:11px; background:#292e3b; color:var(--text); font:inherit; cursor:pointer }
+    button.action-btn:hover { background:#343a4b }
+    @media(max-width:420px) { body{padding:14px} main{padding:20px} .day{font-size:.7rem} h1{font-size:1.35rem} }
   </style>
 </head>
 <body>
 <main>
-  <h1>Zona Especial</h1>
-  <p class="sub">Consulte quando a zona estará aberta no servidor.</p>
+  <div class="header">
+    <div>
+      <h1 id="title">Santuário Elemental</h1>
+      <p id="subtitle" class="sub">Consulte quando o Santuário Elemental estará aberto no servidor.</p>
+    </div>
+    <button id="langToggle" class="lang-btn" type="button" aria-label="Switch language to English">
+      <span id="langFlag" class="flag" aria-hidden="true"></span>
+      <span id="langLabel">EN</span>
+    </button>
+  </div>
 
-  <label for="serverDay">Dia atual do servidor</label>
+  <label id="labelDay" for="serverDay">Dia atual do servidor</label>
   <input id="serverDay" type="number" min="1" step="1" inputmode="numeric" placeholder="Ex.: 25" autocomplete="off">
-  <p class="hint">Digite o número do dia que aparece dentro do jogo.</p>
+  <p id="hintDay" class="hint">Digite o número do dia que aparece dentro do jogo.</p>
 
   <section class="result" aria-live="polite">
     <span id="status" class="pill closed">AGUARDANDO</span>
@@ -48,27 +60,126 @@
     <div id="cycle" class="cycle" aria-label="Ciclo de sete dias"></div>
   </section>
 
-  <button id="clear" type="button">Limpar dia</button>
-  <p class="footer">Ciclo fixo de 7 dias · Aberta nos dias 6 e 7 de cada ciclo</p>
+  <button id="clear" class="action-btn" type="button">Limpar dia</button>
+  <p id="footer" class="footer">Ciclo fixo de 7 dias · Aberto nos dias 6 e 7 de cada ciclo</p>
 </main>
 <script>
   // O servidor começou no dia 1; a primeira abertura ocorreu no dia 6.
   // Portanto, os dias 6 e 7 são os dois primeiros dias abertos.
-  // A primeira abertura foi no dia 6 do servidor.
+  const FLAGS = {
+    'pt-BR': `
+      <svg viewBox="0 0 20 14" width="20" height="14" xmlns="http://www.w3.org/2000/svg">
+        <rect width="20" height="14" fill="#009b3a"/>
+        <polygon points="10,1.5 18.2,7 10,12.5 1.8,7" fill="#ffdf00"/>
+        <circle cx="10" cy="7" r="3.2" fill="#002776"/>
+        <path d="M7.1,6.5 Q10,5.5 12.9,7.4" stroke="#fff" stroke-width="0.7" fill="none"/>
+      </svg>`,
+    'en': `
+      <svg viewBox="0 0 20 14" width="20" height="14" xmlns="http://www.w3.org/2000/svg">
+        <rect width="20" height="14" fill="#b22234"/>
+        <path d="M0,2.15h20M0,4.3h20M0,6.45h20M0,8.6h20M0,10.75h20M0,12.9h20" stroke="#fff" stroke-width="1.08"/>
+        <rect width="8.5" height="7.5" fill="#3c3b6e"/>
+        <circle cx="2.1" cy="1.9" r="0.65" fill="#fff"/>
+        <circle cx="4.25" cy="1.9" r="0.65" fill="#fff"/>
+        <circle cx="6.4" cy="1.9" r="0.65" fill="#fff"/>
+        <circle cx="3.18" cy="3.75" r="0.65" fill="#fff"/>
+        <circle cx="5.32" cy="3.75" r="0.65" fill="#fff"/>
+        <circle cx="2.1" cy="5.6" r="0.65" fill="#fff"/>
+        <circle cx="4.25" cy="5.6" r="0.65" fill="#fff"/>
+        <circle cx="6.4" cy="5.6" r="0.65" fill="#fff"/>
+      </svg>`
+  };
+
+  const I18N = {
+    'pt-BR': {
+      pageTitle: 'Santuário Elemental — Calendário do servidor',
+      title: 'Santuário Elemental',
+      subtitle: 'Consulte quando o Santuário Elemental estará aberto no servidor.',
+      labelDay: 'Dia atual do servidor',
+      placeholder: 'Ex.: 25',
+      hintDay: 'Digite o número do dia que aparece dentro do jogo.',
+      waitingStatus: 'AGUARDANDO',
+      waitingMessage: 'Informe o dia do servidor',
+      waitingDetail: 'A primeira abertura foi no dia 6.',
+      openStatus: 'SANTUÁRIO ABERTO',
+      closedStatus: 'SANTUÁRIO FECHADO',
+      openMessage: 'O Santuário Elemental está aberto agora!',
+      closedMessage: (days) => `Faltam ${days} ${days === 1 ? 'dia' : 'dias'} para abrir.`,
+      detailText: (cycleDay, nextDay) => `Dia ${cycleDay} de 7 neste ciclo · Próxima abertura: dia ${nextDay} do servidor.`,
+      dayOpen: 'Aberto',
+      dayClosed: 'Fechado',
+      cycleAria: 'Ciclo de sete dias',
+      clearBtn: 'Limpar dia',
+      footer: 'Ciclo fixo de 7 dias · Aberto nos dias 6 e 7 de cada ciclo',
+      nextBtnLabel: 'EN',
+      nextBtnAria: 'Switch language to English'
+    },
+    'en': {
+      pageTitle: 'Elemental Sanctuary — Server Calendar',
+      title: 'Elemental Sanctuary',
+      subtitle: 'Check when the Elemental Sanctuary will be open on the server.',
+      labelDay: 'Current server day',
+      placeholder: 'e.g. 25',
+      hintDay: 'Enter the day number shown in-game.',
+      waitingStatus: 'WAITING',
+      waitingMessage: 'Enter the server day',
+      waitingDetail: 'The first opening was on day 6.',
+      openStatus: 'SANCTUARY OPEN',
+      closedStatus: 'SANCTUARY CLOSED',
+      openMessage: 'The Elemental Sanctuary is open now!',
+      closedMessage: (days) => `${days} ${days === 1 ? 'day' : 'days'} until it opens.`,
+      detailText: (cycleDay, nextDay) => `Day ${cycleDay} of 7 in this cycle · Next opening: server day ${nextDay}.`,
+      dayOpen: 'Open',
+      dayClosed: 'Closed',
+      cycleAria: 'Seven-day cycle',
+      clearBtn: 'Clear day',
+      footer: 'Fixed 7-day cycle · Open on days 6 and 7 of each cycle',
+      nextBtnLabel: 'PT',
+      nextBtnAria: 'Mudar idioma para Português'
+    }
+  };
+
+  let currentLang = 'pt-BR';
+
   const input = document.getElementById('serverDay');
   const status = document.getElementById('status');
   const message = document.getElementById('message');
   const detail = document.getElementById('detail');
   const cycle = document.getElementById('cycle');
+  const langToggle = document.getElementById('langToggle');
+  const langFlag = document.getElementById('langFlag');
+  const langLabel = document.getElementById('langLabel');
+
+  function applyStaticTranslations() {
+    const t = I18N[currentLang];
+    document.documentElement.lang = currentLang;
+    document.title = t.pageTitle;
+    document.getElementById('title').textContent = t.title;
+    document.getElementById('subtitle').textContent = t.subtitle;
+    document.getElementById('labelDay').textContent = t.labelDay;
+    input.placeholder = t.placeholder;
+    document.getElementById('hintDay').textContent = t.hintDay;
+    document.getElementById('clear').textContent = t.clearBtn;
+    document.getElementById('footer').textContent = t.footer;
+    cycle.setAttribute('aria-label', t.cycleAria);
+
+    // O botão mostra a bandeira e sigla do idioma para o qual ele vai alternar
+    const targetLang = currentLang === 'pt-BR' ? 'en' : 'pt-BR';
+    langFlag.innerHTML = FLAGS[targetLang];
+    langLabel.textContent = t.nextBtnLabel;
+    langToggle.setAttribute('aria-label', t.nextBtnAria);
+  }
 
   function update() {
+    const t = I18N[currentLang];
     const raw = input.value.trim();
     const day = Number(raw);
+
     if (!raw || !Number.isSafeInteger(day) || day < 1) {
-      status.textContent = 'AGUARDANDO';
+      status.textContent = t.waitingStatus;
       status.className = 'pill closed';
-      message.textContent = 'Informe o dia do servidor';
-      detail.textContent = 'A primeira abertura foi no dia 6.';
+      message.textContent = t.waitingMessage;
+      detail.textContent = t.waitingDetail;
       cycle.innerHTML = '';
       return;
     }
@@ -79,21 +190,25 @@
     const isOpen = cycleDay === 6 || cycleDay === 7;
     const daysUntilOpen = isOpen ? 0 : 6 - cycleDay;
 
-    status.textContent = isOpen ? 'ZONA ABERTA' : 'ZONA FECHADA';
+    status.textContent = isOpen ? t.openStatus : t.closedStatus;
     status.className = 'pill ' + (isOpen ? 'open' : 'closed');
-    message.textContent = isOpen
-      ? 'A zona especial está aberta agora!'
-      : `Faltam ${daysUntilOpen} ${daysUntilOpen === 1 ? 'dia' : 'dias'} para abrir.`;
-    detail.textContent = `Dia ${cycleDay} de 7 neste ciclo · Próxima abertura: dia ${day + daysUntilOpen} do servidor.`;
+    message.textContent = isOpen ? t.openMessage : t.closedMessage(daysUntilOpen);
+    detail.textContent = t.detailText(cycleDay, day + daysUntilOpen);
 
     cycle.innerHTML = '';
     for (let i = 0; i < 7; i++) {
       const box = document.createElement('div');
       box.className = 'day' + (i === position ? ' active' : '');
-      box.innerHTML = `<b>${i + 1}</b>${i < 5 ? 'Fechado' : 'Aberto'}`;
+      box.innerHTML = `<b>${i + 1}</b>${i < 5 ? t.dayClosed : t.dayOpen}`;
       cycle.appendChild(box);
     }
   }
+
+  langToggle.addEventListener('click', () => {
+    currentLang = currentLang === 'pt-BR' ? 'en' : 'pt-BR';
+    applyStaticTranslations();
+    update();
+  });
 
   input.addEventListener('input', update);
   document.getElementById('clear').addEventListener('click', () => {
@@ -101,6 +216,8 @@
     update();
     input.focus();
   });
+
+  applyStaticTranslations();
   update();
 </script>
 </body>
