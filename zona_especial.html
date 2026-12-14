@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171923">
+  <title>Zona Especial — Calendário do servidor</title>
+  <style>
+    :root { color-scheme: dark; --bg:#11131a; --panel:#1c202b; --muted:#a7afc0; --text:#f4f6fb; --accent:#8b7cff; --green:#35c98a; --red:#ff727c; }
+    * { box-sizing:border-box }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; background:radial-gradient(ellipse at top,#292544 0%,var(--bg) 58%); color:var(--text); font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif }
+    main { width:min(100%,480px); background:rgba(28,32,43,.96); border:1px solid #34394a; border-radius:22px; padding:26px; box-shadow:0 20px 70px #0007 }
+    h1 { margin:0 0 6px; font-size:1.55rem }
+    .sub { margin:0 0 24px; color:var(--muted); font-size:.94rem }
+    label { display:block; margin:0 0 8px; font-weight:650 }
+    input { width:100%; padding:15px 14px; border-radius:12px; border:1px solid #454b60; background:#12151e; color:var(--text); font:inherit; font-size:1.15rem; outline:none }
+    input:focus { border-color:var(--accent); box-shadow:0 0 0 3px #8b7cff33 }
+    .hint { color:var(--muted); font-size:.82rem; margin:7px 0 20px }
+    .result { margin-top:20px; border-radius:16px; padding:20px; background:#12151e; border:1px solid #3b4153 }
+    .pill { display:inline-block; padding:5px 11px; border-radius:99px; font-weight:800; font-size:.78rem; letter-spacing:.04em }
+    .open { color:#a7f3d0; background:#124b37 }
+    .closed { color:#ffc0c4; background:#54252d }
+    .main-result { font-size:1.35rem; font-weight:750; margin:13px 0 4px }
+    .detail { color:var(--muted); font-size:.9rem }
+    .cycle { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-top:18px }
+    .day { text-align:center; border-radius:9px; padding:9px 2px; background:#292e3b; color:#d8dbea; font-size:.78rem }
+    .day b { display:block; font-size:1rem }
+    .day.active { background:#176344; color:#d1fae5; outline:1px solid #35c98a }
+    .footer { margin:20px 0 0; color:var(--muted); font-size:.78rem; text-align:center }
+    button { margin-top:14px; width:100%; padding:12px; border:1px solid #50566b; border-radius:11px; background:#292e3b; color:var(--text); font:inherit; cursor:pointer }
+    button:hover { background:#343a4b }
+    @media(max-width:420px) { body{padding:14px} main{padding:20px} .day{font-size:.7rem} }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Zona Especial</h1>
+  <p class="sub">Consulte quando a zona estará aberta no servidor.</p>
+
+  <label for="serverDay">Dia atual do servidor</label>
+  <input id="serverDay" type="number" min="1" step="1" inputmode="numeric" placeholder="Ex.: 25" autocomplete="off">
+  <p class="hint">Digite o número do dia que aparece dentro do jogo.</p>
+
+  <section class="result" aria-live="polite">
+    <span id="status" class="pill closed">AGUARDANDO</span>
+    <div id="message" class="main-result">Informe o dia do servidor</div>
+    <div id="detail" class="detail">A primeira abertura foi no dia 6.</div>
+    <div id="cycle" class="cycle" aria-label="Ciclo de sete dias"></div>
+  </section>
+
+  <button id="clear" type="button">Limpar dia</button>
+  <p class="footer">Ciclo fixo de 7 dias · Aberta nos dias 6 e 7 de cada ciclo</p>
+</main>
+<script>
+  // O servidor começou no dia 1; a primeira abertura ocorreu no dia 6.
+  // Portanto, os dias 6 e 7 são os dois primeiros dias abertos.
+  // A primeira abertura foi no dia 6 do servidor.
+  const input = document.getElementById('serverDay');
+  const status = document.getElementById('status');
+  const message = document.getElementById('message');
+  const detail = document.getElementById('detail');
+  const cycle = document.getElementById('cycle');
+
+  function update() {
+    const raw = input.value.trim();
+    const day = Number(raw);
+    if (!raw || !Number.isSafeInteger(day) || day < 1) {
+      status.textContent = 'AGUARDANDO';
+      status.className = 'pill closed';
+      message.textContent = 'Informe o dia do servidor';
+      detail.textContent = 'A primeira abertura foi no dia 6.';
+      cycle.innerHTML = '';
+      return;
+    }
+
+    // O ciclo começa no dia 1 do servidor: 1–5 fechado, 6–7 aberto.
+    const cycleDay = ((day - 1) % 7) + 1;
+    const position = cycleDay - 1;
+    const isOpen = cycleDay === 6 || cycleDay === 7;
+    const daysUntilOpen = isOpen ? 0 : 6 - cycleDay;
+
+    status.textContent = isOpen ? 'ZONA ABERTA' : 'ZONA FECHADA';
+    status.className = 'pill ' + (isOpen ? 'open' : 'closed');
+    message.textContent = isOpen
+      ? 'A zona especial está aberta agora!'
+      : `Faltam ${daysUntilOpen} ${daysUntilOpen === 1 ? 'dia' : 'dias'} para abrir.`;
+    detail.textContent = `Dia ${cycleDay} de 7 neste ciclo · Próxima abertura: dia ${day + daysUntilOpen} do servidor.`;
+
+    cycle.innerHTML = '';
+    for (let i = 0; i < 7; i++) {
+      const box = document.createElement('div');
+      box.className = 'day' + (i === position ? ' active' : '');
+      box.innerHTML = `<b>${i + 1}</b>${i < 5 ? 'Fechado' : 'Aberto'}`;
+      cycle.appendChild(box);
+    }
+  }
+
+  input.addEventListener('input', update);
+  document.getElementById('clear').addEventListener('click', () => {
+    input.value = '';
+    update();
+    input.focus();
+  });
+  update();
+</script>
+</body>
+</html>
