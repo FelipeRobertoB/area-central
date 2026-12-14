@@ -4,42 +4,170 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#171923">
-  <title>Santuário Elemental — Calendário do servidor</title>
+  <title>Santuário Elemental — Dragontopia</title>
   <style>
-    :root { color-scheme: dark; --bg:#11131a; --panel:#1c202b; --muted:#a7afc0; --text:#f4f6fb; --accent:#8b7cff; --green:#35c98a; --red:#ff727c; }
+    :root {
+      color-scheme: dark;
+      --bg:#11131a;
+      --panel:#1c202b;
+      --panel-2:#12151e;
+      --muted:#a7afc0;
+      --text:#f4f6fb;
+      --accent:#8b7cff;
+      --green:#35c98a;
+      --red:#ff727c;
+      --amber:#f5b942;
+      --border:#34394a;
+    }
     * { box-sizing:border-box }
-    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; background:radial-gradient(ellipse at top,#292544 0%,var(--bg) 58%); color:var(--text); font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif }
-    main { width:min(100%,480px); background:rgba(28,32,43,.96); border:1px solid #34394a; border-radius:22px; padding:26px; box-shadow:0 20px 70px #0007 }
+    body {
+      margin:0;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      padding:24px;
+      background:radial-gradient(ellipse at top,#292544 0%,var(--bg) 58%);
+      color:var(--text);
+      font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    }
+    main {
+      width:min(100%,540px);
+      background:rgba(28,32,43,.96);
+      border:1px solid var(--border);
+      border-radius:22px;
+      padding:26px;
+      box-shadow:0 20px 70px #0007;
+    }
     .header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px }
-    h1 { margin:0 0 6px; font-size:1.55rem }
-    .sub { margin:0 0 24px; color:var(--muted); font-size:.94rem }
-    .lang-btn { display:inline-flex; align-items:center; gap:7px; padding:8px 11px; border-radius:11px; border:1px solid #454b60; background:#12151e; color:var(--text); font:600 .82rem/1 inherit; cursor:pointer; white-space:nowrap; transition:border-color .15s, background .15s }
+    .badge-map {
+      display:inline-block;
+      margin-bottom:6px;
+      padding:3px 9px;
+      border-radius:99px;
+      font-size:.74rem;
+      font-weight:700;
+      background:#272342;
+      color:#c7c0ff;
+      border:1px solid #443d73;
+    }
+    h1 { margin:0 0 6px; font-size:1.5rem }
+    .sub { margin:0 0 20px; color:var(--muted); font-size:.92rem }
+    .lang-btn {
+      display:inline-flex; align-items:center; gap:7px;
+      padding:8px 11px; border-radius:11px;
+      border:1px solid #454b60; background:var(--panel-2); color:var(--text);
+      font:600 .82rem/1 inherit; cursor:pointer; white-space:nowrap;
+    }
     .lang-btn:hover { background:#232838; border-color:var(--accent) }
     .flag { width:20px; height:14px; border-radius:3px; overflow:hidden; flex-shrink:0; display:inline-block; box-shadow:0 0 0 1px #ffffff24 }
-    label { display:block; margin:0 0 8px; font-weight:650 }
-    input { width:100%; padding:15px 14px; border-radius:12px; border:1px solid #454b60; background:#12151e; color:var(--text); font:inherit; font-size:1.15rem; outline:none }
+
+    .box {
+      background:var(--panel-2);
+      border:1px solid #3b4153;
+      border-radius:16px;
+      padding:16px;
+      margin-bottom:14px;
+    }
+    .box-title {
+      font-size:.82rem;
+      font-weight:750;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+      color:var(--muted);
+      margin:0 0 10px;
+    }
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px }
+    .grid-2:last-of-type { margin-bottom:0 }
+    label { display:block; margin:0 0 6px; font-weight:650; font-size:.88rem }
+    input {
+      width:100%;
+      padding:11px 12px;
+      border-radius:11px;
+      border:1px solid #454b60;
+      background:#0e1118;
+      color:var(--text);
+      font:inherit;
+      font-size:.98rem;
+      outline:none;
+    }
     input:focus { border-color:var(--accent); box-shadow:0 0 0 3px #8b7cff33 }
-    .hint { color:var(--muted); font-size:.82rem; margin:7px 0 20px }
-    .result { margin-top:20px; border-radius:16px; padding:20px; background:#12151e; border:1px solid #3b4153 }
+    .hint { color:var(--muted); font-size:.78rem; margin:6px 0 0 }
+
+    .btn {
+      padding:10px 13px;
+      border-radius:11px;
+      border:1px solid #50566b;
+      background:#292e3b;
+      color:var(--text);
+      font:600 .88rem/1.2 inherit;
+      cursor:pointer;
+    }
+    .btn:hover { background:#343a4b }
+    .btn-stop {
+      background:#6e1f2b;
+      border-color:#ff727c;
+      color:#ffd6d9;
+    }
+    .btn-stop:hover { background:#872635 }
+    .btn-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px }
+
     .pill { display:inline-block; padding:5px 11px; border-radius:99px; font-weight:800; font-size:.78rem; letter-spacing:.04em }
     .open { color:#a7f3d0; background:#124b37 }
     .closed { color:#ffc0c4; background:#54252d }
-    .main-result { font-size:1.35rem; font-weight:750; margin:13px 0 4px }
-    .detail { color:var(--muted); font-size:.9rem }
-    .cycle { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-top:18px }
+    .main-result { font-size:1.28rem; font-weight:750; margin:11px 0 4px }
+    .detail { color:var(--muted); font-size:.88rem }
+
+    .timer-box {
+      margin-top:14px;
+      padding:14px;
+      border-radius:13px;
+      background:#171b26;
+      border:1px dashed #464e66;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      transition:border-color .2s, background .2s, box-shadow .2s;
+    }
+    .timer-box.ringing {
+      background:#2b1620;
+      border:1px solid var(--red);
+      box-shadow:0 0 0 3px #ff727c33;
+      animation:pulseBox 1s infinite alternate;
+    }
+    @keyframes pulseBox {
+      from { box-shadow:0 0 0 2px #ff727c26 }
+      to { box-shadow:0 0 0 5px #ff727c55 }
+    }
+    .timer-val {
+      font-variant-numeric:tabular-nums;
+      font-size:1.35rem;
+      font-weight:800;
+      color:var(--amber);
+    }
+    .timer-sub { font-size:.78rem; color:var(--muted) }
+
+    .cycle { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-top:16px }
     .day { text-align:center; border-radius:9px; padding:9px 2px; background:#292e3b; color:#d8dbea; font-size:.78rem }
     .day b { display:block; font-size:1rem }
     .day.active { background:#176344; color:#d1fae5; outline:1px solid #35c98a }
-    .footer { margin:20px 0 0; color:var(--muted); font-size:.78rem; text-align:center }
-    button.action-btn { margin-top:14px; width:100%; padding:12px; border:1px solid #50566b; border-radius:11px; background:#292e3b; color:var(--text); font:inherit; cursor:pointer }
-    button.action-btn:hover { background:#343a4b }
-    @media(max-width:420px) { body{padding:14px} main{padding:20px} .day{font-size:.7rem} h1{font-size:1.35rem} }
+
+    .footer { margin:18px 0 0; color:var(--muted); font-size:.76rem; text-align:center }
+
+    @media(max-width:500px) {
+      body { padding:14px }
+      main { padding:20px }
+      .grid-2 { grid-template-columns:1fr }
+      .timer-box { flex-direction:column; align-items:flex-start }
+      .day { font-size:.7rem }
+    }
   </style>
 </head>
 <body>
 <main>
   <div class="header">
     <div>
+      <span id="mapBadge" class="badge-map">ARK · DRAGONTOPIA</span>
       <h1 id="title">Santuário Elemental</h1>
       <p id="subtitle" class="sub">Consulte quando o Santuário Elemental estará aberto no servidor.</p>
     </div>
@@ -49,55 +177,82 @@
     </button>
   </div>
 
-  <label id="labelDay" for="serverDay">Dia atual do servidor</label>
-  <input id="serverDay" type="number" min="1" step="1" inputmode="numeric" placeholder="Ex.: 25" autocomplete="off">
-  <p id="hintDay" class="hint">Digite o número do dia que aparece dentro do jogo.</p>
+  <!-- Dia, hora e alarme -->
+  <section class="box">
+    <div id="dayTimeTitle" class="box-title">Dia, hora e alarme</div>
+    <div class="grid-2">
+      <div>
+        <label id="labelDay" for="serverDay">Dia do servidor</label>
+        <input id="serverDay" type="number" min="1" step="1" inputmode="numeric" placeholder="Ex.: 25" autocomplete="off">
+      </div>
+      <div>
+        <label id="labelTime" for="serverTime">Hora in-game</label>
+        <input id="serverTime" type="time" step="1" value="12:00:00">
+      </div>
+    </div>
+    <div class="grid-2">
+      <div>
+        <label id="labelDayLength" for="dayMinutes">Duração de 1 dia (min)</label>
+        <input id="dayMinutes" type="number" min="1" step="1" inputmode="numeric" value="60">
+        <p id="hintDayLength" class="hint">Padrão do ARK: 60 min por dia, mas pode ser alterado nas configurações do servidor.</p>
+      </div>
+      <div>
+        <label id="labelAlarmLead" for="alarmLead">Antecedência do alarme (min)</label>
+        <input id="alarmLead" type="number" min="0" step="1" inputmode="numeric" placeholder="Ex.: 5 (vazio = na abertura)" autocomplete="off">
+        <p id="hintAlarmLead" class="hint">Deixe em branco para tocar no momento exato em que abrir.</p>
+      </div>
+    </div>
+  </section>
 
-  <section class="result" aria-live="polite">
+  <!-- Resultado + Timer + Ciclo -->
+  <section class="box" aria-live="polite">
     <span id="status" class="pill closed">AGUARDANDO</span>
     <div id="message" class="main-result">Informe o dia do servidor</div>
     <div id="detail" class="detail">A primeira abertura foi no dia 6.</div>
+
+    <div id="timerBox" class="timer-box">
+      <div>
+        <div id="timerLabel" class="timer-sub">Contagem até abrir (dia 6)</div>
+        <div id="countdown" class="timer-val">--:--:--</div>
+        <div id="alarmNote" class="timer-sub"></div>
+      </div>
+      <div class="btn-row" style="margin-top:0">
+        <button id="btnStopAlarm" class="btn btn-stop" type="button" style="display:none">Parar alarme</button>
+        <button id="btnAlarmToggle" class="btn" type="button">Som: Ligado</button>
+        <button id="btnTestSound" class="btn" type="button">Testar som</button>
+      </div>
+    </div>
+
     <div id="cycle" class="cycle" aria-label="Ciclo de sete dias"></div>
+    <div class="btn-row">
+      <button id="clear" class="btn" type="button">Limpar dia</button>
+    </div>
   </section>
 
-  <button id="clear" class="action-btn" type="button">Limpar dia</button>
   <p id="footer" class="footer">Ciclo fixo de 7 dias · Aberto nos dias 6 e 7 de cada ciclo</p>
 </main>
+
 <script>
-  // O servidor começou no dia 1; a primeira abertura ocorreu no dia 6.
-  // Portanto, os dias 6 e 7 são os dois primeiros dias abertos.
   const FLAGS = {
-    'pt-BR': `
-      <svg viewBox="0 0 20 14" width="20" height="14" xmlns="http://www.w3.org/2000/svg">
-        <rect width="20" height="14" fill="#009b3a"/>
-        <polygon points="10,1.5 18.2,7 10,12.5 1.8,7" fill="#ffdf00"/>
-        <circle cx="10" cy="7" r="3.2" fill="#002776"/>
-        <path d="M7.1,6.5 Q10,5.5 12.9,7.4" stroke="#fff" stroke-width="0.7" fill="none"/>
-      </svg>`,
-    'en': `
-      <svg viewBox="0 0 20 14" width="20" height="14" xmlns="http://www.w3.org/2000/svg">
-        <rect width="20" height="14" fill="#b22234"/>
-        <path d="M0,2.15h20M0,4.3h20M0,6.45h20M0,8.6h20M0,10.75h20M0,12.9h20" stroke="#fff" stroke-width="1.08"/>
-        <rect width="8.5" height="7.5" fill="#3c3b6e"/>
-        <circle cx="2.1" cy="1.9" r="0.65" fill="#fff"/>
-        <circle cx="4.25" cy="1.9" r="0.65" fill="#fff"/>
-        <circle cx="6.4" cy="1.9" r="0.65" fill="#fff"/>
-        <circle cx="3.18" cy="3.75" r="0.65" fill="#fff"/>
-        <circle cx="5.32" cy="3.75" r="0.65" fill="#fff"/>
-        <circle cx="2.1" cy="5.6" r="0.65" fill="#fff"/>
-        <circle cx="4.25" cy="5.6" r="0.65" fill="#fff"/>
-        <circle cx="6.4" cy="5.6" r="0.65" fill="#fff"/>
-      </svg>`
+    'pt-BR': `<svg viewBox="0 0 20 14" width="20" height="14" xmlns="http://www.w3.org/2000/svg"><rect width="20" height="14" fill="#009b3a"/><polygon points="10,1.5 18.2,7 10,12.5 1.8,7" fill="#ffdf00"/><circle cx="10" cy="7" r="3.2" fill="#002776"/><path d="M7.1,6.5 Q10,5.5 12.9,7.4" stroke="#fff" stroke-width="0.7" fill="none"/></svg>`,
+    'en': `<svg viewBox="0 0 20 14" width="20" height="14" xmlns="http://www.w3.org/2000/svg"><rect width="20" height="14" fill="#b22234"/><path d="M0,2.15h20M0,4.3h20M0,6.45h20M0,8.6h20M0,10.75h20M0,12.9h20" stroke="#fff" stroke-width="1.08"/><rect width="8.5" height="7.5" fill="#3c3b6e"/><circle cx="2.1" cy="1.9" r="0.65" fill="#fff"/><circle cx="4.25" cy="1.9" r="0.65" fill="#fff"/><circle cx="6.4" cy="1.9" r="0.65" fill="#fff"/><circle cx="3.18" cy="3.75" r="0.65" fill="#fff"/><circle cx="5.32" cy="3.75" r="0.65" fill="#fff"/><circle cx="2.1" cy="5.6" r="0.65" fill="#fff"/><circle cx="4.25" cy="5.6" r="0.65" fill="#fff"/><circle cx="6.4" cy="5.6" r="0.65" fill="#fff"/></svg>`
   };
 
   const I18N = {
     'pt-BR': {
-      pageTitle: 'Santuário Elemental — Calendário do servidor',
+      pageTitle: 'Santuário Elemental — Dragontopia',
+      mapBadge: 'ARK · DRAGONTOPIA',
       title: 'Santuário Elemental',
       subtitle: 'Consulte quando o Santuário Elemental estará aberto no servidor.',
-      labelDay: 'Dia atual do servidor',
+      dayTimeTitle: 'Dia, hora e alarme',
+      labelDay: 'Dia do servidor',
       placeholder: 'Ex.: 25',
-      hintDay: 'Digite o número do dia que aparece dentro do jogo.',
+      labelTime: 'Hora in-game',
+      labelDayLength: 'Duração de 1 dia (min)',
+      hintDayLength: 'Padrão do ARK: 60 min por dia, mas pode ser alterado nas configurações do servidor.',
+      labelAlarmLead: 'Antecedência do alarme (min)',
+      alarmLeadPlaceholder: 'Ex.: 5 (vazio = na abertura)',
+      hintAlarmLead: 'Deixe em branco para tocar no momento exato em que abrir.',
       waitingStatus: 'AGUARDANDO',
       waitingMessage: 'Informe o dia do servidor',
       waitingDetail: 'A primeira abertura foi no dia 6.',
@@ -106,6 +261,15 @@
       openMessage: 'O Santuário Elemental está aberto agora!',
       closedMessage: (days) => `Faltam ${days} ${days === 1 ? 'dia' : 'dias'} para abrir.`,
       detailText: (cycleDay, nextDay) => `Dia ${cycleDay} de 7 neste ciclo · Próxima abertura: dia ${nextDay} do servidor.`,
+      timerLabelClosed: 'Contagem até abrir (dia 6)',
+      timerLabelOpen: 'Santuário aberto (ciclo atual)',
+      timerLabelRinging: 'ALARME TOCANDO!',
+      alarmNoteExact: 'Alarme: no momento exato da abertura',
+      alarmNoteLead: (m) => `Alarme: ${m} min antes de abrir`,
+      stopAlarm: 'Parar alarme',
+      alarmOn: 'Som: Ligado',
+      alarmOff: 'Som: Desligado',
+      testSound: 'Testar som',
       dayOpen: 'Aberto',
       dayClosed: 'Fechado',
       cycleAria: 'Ciclo de sete dias',
@@ -115,12 +279,19 @@
       nextBtnAria: 'Switch language to English'
     },
     'en': {
-      pageTitle: 'Elemental Sanctuary — Server Calendar',
+      pageTitle: 'Elemental Sanctuary — Dragontopia',
+      mapBadge: 'ARK · DRAGONTOPIA',
       title: 'Elemental Sanctuary',
       subtitle: 'Check when the Elemental Sanctuary will be open on the server.',
-      labelDay: 'Current server day',
+      dayTimeTitle: 'Day, time & alarm',
+      labelDay: 'Server day',
       placeholder: 'e.g. 25',
-      hintDay: 'Enter the day number shown in-game.',
+      labelTime: 'In-game time',
+      labelDayLength: '1 day duration (min)',
+      hintDayLength: 'ARK default is 60 min per day, though server settings can change it.',
+      labelAlarmLead: 'Alarm lead time (min)',
+      alarmLeadPlaceholder: 'e.g. 5 (blank = at opening)',
+      hintAlarmLead: 'Leave blank to ring at the exact moment it opens.',
       waitingStatus: 'WAITING',
       waitingMessage: 'Enter the server day',
       waitingDetail: 'The first opening was on day 6.',
@@ -129,6 +300,15 @@
       openMessage: 'The Elemental Sanctuary is open now!',
       closedMessage: (days) => `${days} ${days === 1 ? 'day' : 'days'} until it opens.`,
       detailText: (cycleDay, nextDay) => `Day ${cycleDay} of 7 in this cycle · Next opening: server day ${nextDay}.`,
+      timerLabelClosed: 'Countdown to opening (day 6)',
+      timerLabelOpen: 'Sanctuary open (current cycle)',
+      timerLabelRinging: 'ALARM RINGING!',
+      alarmNoteExact: 'Alarm: at the exact opening time',
+      alarmNoteLead: (m) => `Alarm: ${m} min before opening`,
+      stopAlarm: 'Stop alarm',
+      alarmOn: 'Sound: On',
+      alarmOff: 'Sound: Off',
+      testSound: 'Test sound',
       dayOpen: 'Open',
       dayClosed: 'Closed',
       cycleAria: 'Seven-day cycle',
@@ -140,83 +320,313 @@
   };
 
   let currentLang = 'pt-BR';
+  let alarmEnabled = true;
+  let alarmTriggeredForKey = '';
+  let isAlarmRinging = false;
+  let alarmLoopTimer = null;
+  let audioCtx = null;
+  let gameClockSeconds = 12 * 3600;
+  let lastTickMs = Date.now();
 
-  const input = document.getElementById('serverDay');
-  const status = document.getElementById('status');
-  const message = document.getElementById('message');
-  const detail = document.getElementById('detail');
-  const cycle = document.getElementById('cycle');
-  const langToggle = document.getElementById('langToggle');
-  const langFlag = document.getElementById('langFlag');
-  const langLabel = document.getElementById('langLabel');
+  const els = {
+    mapBadge: document.getElementById('mapBadge'),
+    title: document.getElementById('title'),
+    subtitle: document.getElementById('subtitle'),
+    dayTimeTitle: document.getElementById('dayTimeTitle'),
+    labelDay: document.getElementById('labelDay'),
+    serverDay: document.getElementById('serverDay'),
+    labelTime: document.getElementById('labelTime'),
+    serverTime: document.getElementById('serverTime'),
+    labelDayLength: document.getElementById('labelDayLength'),
+    dayMinutes: document.getElementById('dayMinutes'),
+    hintDayLength: document.getElementById('hintDayLength'),
+    labelAlarmLead: document.getElementById('labelAlarmLead'),
+    alarmLead: document.getElementById('alarmLead'),
+    hintAlarmLead: document.getElementById('hintAlarmLead'),
+    status: document.getElementById('status'),
+    message: document.getElementById('message'),
+    detail: document.getElementById('detail'),
+    timerBox: document.getElementById('timerBox'),
+    timerLabel: document.getElementById('timerLabel'),
+    countdown: document.getElementById('countdown'),
+    alarmNote: document.getElementById('alarmNote'),
+    btnStopAlarm: document.getElementById('btnStopAlarm'),
+    btnAlarmToggle: document.getElementById('btnAlarmToggle'),
+    btnTestSound: document.getElementById('btnTestSound'),
+    cycle: document.getElementById('cycle'),
+    clear: document.getElementById('clear'),
+    footer: document.getElementById('footer'),
+    langToggle: document.getElementById('langToggle'),
+    langFlag: document.getElementById('langFlag'),
+    langLabel: document.getElementById('langLabel')
+  };
+
+  function playChimeOnce() {
+    if (!alarmEnabled) return;
+    try {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      const notes = [659.25, 880, 1046.5];
+      notes.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        const start = audioCtx.currentTime + idx * 0.16;
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(0.2, start + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.14);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 0.15);
+      });
+    } catch (_) {}
+  }
+
+  function syncAlarmUi() {
+    const t = I18N[currentLang];
+    els.btnStopAlarm.style.display = isAlarmRinging ? 'inline-block' : 'none';
+    els.timerBox.classList.toggle('ringing', isAlarmRinging);
+    if (isAlarmRinging) {
+      els.timerLabel.textContent = t.timerLabelRinging;
+    }
+  }
+
+  function startAlarmLoop() {
+    if (isAlarmRinging) return;
+    isAlarmRinging = true;
+    syncAlarmUi();
+    playChimeOnce();
+    clearInterval(alarmLoopTimer);
+    alarmLoopTimer = setInterval(() => {
+      if (!isAlarmRinging) return;
+      playChimeOnce();
+    }, 1400);
+  }
+
+  function stopAlarmLoop() {
+    isAlarmRinging = false;
+    clearInterval(alarmLoopTimer);
+    alarmLoopTimer = null;
+    syncAlarmUi();
+    update();
+  }
+
+  function syncClockFromInput() {
+    const parts = (els.serverTime.value || '00:00:00').split(':').map(Number);
+    const h = Number.isFinite(parts[0]) ? parts[0] : 0;
+    const m = Number.isFinite(parts[1]) ? parts[1] : 0;
+    const s = Number.isFinite(parts[2]) ? parts[2] : 0;
+    gameClockSeconds = (((h * 3600 + m * 60 + s) % 86400) + 86400) % 86400;
+    lastTickMs = Date.now();
+  }
+
+  function formatClock(sec) {
+    const whole = ((Math.floor(sec) % 86400) + 86400) % 86400;
+    const hh = String(Math.floor(whole / 3600)).padStart(2, '0');
+    const mm = String(Math.floor((whole % 3600) / 60)).padStart(2, '0');
+    const ss = String(whole % 60).padStart(2, '0');
+    return `${hh}:${mm}:${ss}`;
+  }
+
+  function formatDuration(totalSeconds) {
+    const sec = Math.max(0, Math.floor(totalSeconds));
+    const hrs = Math.floor(sec / 3600);
+    const mins = Math.floor((sec % 3600) / 60);
+    const rem = sec % 60;
+    return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+  }
+
+  function getLeadMinutes() {
+    const raw = els.alarmLead.value.trim();
+    if (!raw) return 0;
+    const val = Number(raw);
+    return Number.isFinite(val) && val > 0 ? val : 0;
+  }
+
+  function getRealDaySeconds() {
+    const val = Number(els.dayMinutes.value);
+    const mins = Number.isFinite(val) && val >= 1 ? val : 60;
+    return mins * 60;
+  }
 
   function applyStaticTranslations() {
     const t = I18N[currentLang];
     document.documentElement.lang = currentLang;
     document.title = t.pageTitle;
-    document.getElementById('title').textContent = t.title;
-    document.getElementById('subtitle').textContent = t.subtitle;
-    document.getElementById('labelDay').textContent = t.labelDay;
-    input.placeholder = t.placeholder;
-    document.getElementById('hintDay').textContent = t.hintDay;
-    document.getElementById('clear').textContent = t.clearBtn;
-    document.getElementById('footer').textContent = t.footer;
-    cycle.setAttribute('aria-label', t.cycleAria);
+    els.mapBadge.textContent = t.mapBadge;
+    els.title.textContent = t.title;
+    els.subtitle.textContent = t.subtitle;
+    els.dayTimeTitle.textContent = t.dayTimeTitle;
+    els.labelDay.textContent = t.labelDay;
+    els.serverDay.placeholder = t.placeholder;
+    els.labelTime.textContent = t.labelTime;
+    els.labelDayLength.textContent = t.labelDayLength;
+    els.hintDayLength.textContent = t.hintDayLength;
+    els.labelAlarmLead.textContent = t.labelAlarmLead;
+    els.alarmLead.placeholder = t.alarmLeadPlaceholder;
+    els.hintAlarmLead.textContent = t.hintAlarmLead;
+    els.btnStopAlarm.textContent = t.stopAlarm;
+    els.btnAlarmToggle.textContent = alarmEnabled ? t.alarmOn : t.alarmOff;
+    els.btnTestSound.textContent = t.testSound;
+    els.cycle.setAttribute('aria-label', t.cycleAria);
+    els.clear.textContent = t.clearBtn;
+    els.footer.textContent = t.footer;
 
-    // O botão mostra a bandeira e sigla do idioma para o qual ele vai alternar
     const targetLang = currentLang === 'pt-BR' ? 'en' : 'pt-BR';
-    langFlag.innerHTML = FLAGS[targetLang];
-    langLabel.textContent = t.nextBtnLabel;
-    langToggle.setAttribute('aria-label', t.nextBtnAria);
+    els.langFlag.innerHTML = FLAGS[targetLang];
+    els.langLabel.textContent = t.nextBtnLabel;
+    els.langToggle.setAttribute('aria-label', t.nextBtnAria);
+    syncAlarmUi();
   }
 
   function update() {
     const t = I18N[currentLang];
-    const raw = input.value.trim();
+    const raw = els.serverDay.value.trim();
     const day = Number(raw);
+    const leadMin = getLeadMinutes();
+    els.alarmNote.textContent = leadMin > 0 ? t.alarmNoteLead(leadMin) : t.alarmNoteExact;
 
     if (!raw || !Number.isSafeInteger(day) || day < 1) {
-      status.textContent = t.waitingStatus;
-      status.className = 'pill closed';
-      message.textContent = t.waitingMessage;
-      detail.textContent = t.waitingDetail;
-      cycle.innerHTML = '';
+      els.status.textContent = t.waitingStatus;
+      els.status.className = 'pill closed';
+      els.message.textContent = t.waitingMessage;
+      els.detail.textContent = t.waitingDetail;
+      els.timerLabel.textContent = isAlarmRinging ? t.timerLabelRinging : t.timerLabelClosed;
+      els.countdown.textContent = '--:--:--';
+      els.cycle.innerHTML = '';
+      alarmTriggeredForKey = '';
       return;
     }
 
-    // O ciclo começa no dia 1 do servidor: 1–5 fechado, 6–7 aberto.
     const cycleDay = ((day - 1) % 7) + 1;
     const position = cycleDay - 1;
     const isOpen = cycleDay === 6 || cycleDay === 7;
     const daysUntilOpen = isOpen ? 0 : 6 - cycleDay;
+    const nextOpenDay = day + daysUntilOpen;
+    const realDaySec = getRealDaySeconds();
+    const frac = gameClockSeconds / 86400;
 
-    status.textContent = isOpen ? t.openStatus : t.closedStatus;
-    status.className = 'pill ' + (isOpen ? 'open' : 'closed');
-    message.textContent = isOpen ? t.openMessage : t.closedMessage(daysUntilOpen);
-    detail.textContent = t.detailText(cycleDay, day + daysUntilOpen);
+    els.status.textContent = isOpen ? t.openStatus : t.closedStatus;
+    els.status.className = 'pill ' + (isOpen ? 'open' : 'closed');
+    els.message.textContent = isOpen ? t.openMessage : t.closedMessage(daysUntilOpen);
+    els.detail.textContent = t.detailText(cycleDay, nextOpenDay);
 
-    cycle.innerHTML = '';
+    if (isOpen) {
+      els.timerLabel.textContent = isAlarmRinging ? t.timerLabelRinging : t.timerLabelOpen;
+      els.countdown.textContent = '00:00:00';
+      const openKey = `open-${day}`;
+      if (leadMin === 0 && alarmTriggeredForKey !== openKey) {
+        alarmTriggeredForKey = openKey;
+        startAlarmLoop();
+      }
+    } else {
+      const remainingInGameDays = Math.max(0, daysUntilOpen - frac);
+      const realSecondsLeft = remainingInGameDays * realDaySec;
+      els.timerLabel.textContent = isAlarmRinging ? t.timerLabelRinging : t.timerLabelClosed;
+      els.countdown.textContent = formatDuration(realSecondsLeft);
+
+      const triggerSeconds = leadMin * 60;
+      const alarmKey = `${nextOpenDay}-${leadMin}`;
+      if (realSecondsLeft <= triggerSeconds && alarmTriggeredForKey !== alarmKey) {
+        alarmTriggeredForKey = alarmKey;
+        startAlarmLoop();
+      }
+    }
+
+    els.cycle.innerHTML = '';
     for (let i = 0; i < 7; i++) {
       const box = document.createElement('div');
       box.className = 'day' + (i === position ? ' active' : '');
       box.innerHTML = `<b>${i + 1}</b>${i < 5 ? t.dayClosed : t.dayOpen}`;
-      cycle.appendChild(box);
+      els.cycle.appendChild(box);
     }
   }
 
-  langToggle.addEventListener('click', () => {
+  els.btnStopAlarm.addEventListener('click', stopAlarmLoop);
+
+  els.btnAlarmToggle.addEventListener('click', () => {
+    alarmEnabled = !alarmEnabled;
+    if (!alarmEnabled && isAlarmRinging) {
+      stopAlarmLoop();
+    } else {
+      applyStaticTranslations();
+    }
+  });
+
+  els.btnTestSound.addEventListener('click', () => {
+    const prevEnabled = alarmEnabled;
+    alarmEnabled = true;
+    playChimeOnce();
+    alarmEnabled = prevEnabled;
+  });
+
+  els.langToggle.addEventListener('click', () => {
     currentLang = currentLang === 'pt-BR' ? 'en' : 'pt-BR';
     applyStaticTranslations();
     update();
   });
 
-  input.addEventListener('input', update);
-  document.getElementById('clear').addEventListener('click', () => {
-    input.value = '';
+  els.serverTime.addEventListener('input', () => {
+    syncClockFromInput();
     update();
-    input.focus();
   });
 
+  els.serverTime.addEventListener('change', () => {
+    syncClockFromInput();
+    update();
+  });
+
+  [els.serverDay, els.dayMinutes, els.alarmLead].forEach((el) => {
+    el.addEventListener('input', () => {
+      lastTickMs = Date.now();
+      alarmTriggeredForKey = '';
+      update();
+    });
+    el.addEventListener('change', () => {
+      lastTickMs = Date.now();
+      alarmTriggeredForKey = '';
+      update();
+    });
+  });
+
+  els.clear.addEventListener('click', () => {
+    stopAlarmLoop();
+    els.serverDay.value = '';
+    alarmTriggeredForKey = '';
+    update();
+    els.serverDay.focus();
+  });
+
+  setInterval(() => {
+    const now = Date.now();
+    const elapsedRealSec = Math.max(0, (now - lastTickMs) / 1000);
+    lastTickMs = now;
+
+    const raw = els.serverDay.value.trim();
+    const day = Number(raw);
+    if (!raw || !Number.isSafeInteger(day) || day < 1) return;
+
+    const realDaySec = getRealDaySeconds();
+    gameClockSeconds += elapsedRealSec * (86400 / realDaySec);
+    if (gameClockSeconds >= 86400) {
+      const extraDays = Math.floor(gameClockSeconds / 86400);
+      gameClockSeconds %= 86400;
+      els.serverDay.value = String(day + extraDays);
+    }
+    if (document.activeElement !== els.serverTime) {
+      els.serverTime.value = formatClock(gameClockSeconds);
+    }
+    update();
+  }, 1000);
+
+  syncClockFromInput();
   applyStaticTranslations();
   update();
 </script>
