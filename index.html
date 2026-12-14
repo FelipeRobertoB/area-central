@@ -199,7 +199,7 @@
       <div>
         <label id="labelAlarmLead" for="alarmLead">Antecedência do alarme (min)</label>
         <input id="alarmLead" type="number" min="0" step="1" inputmode="numeric" placeholder="Ex.: 5 (vazio = na abertura)" autocomplete="off">
-        <p id="hintAlarmLead" class="hint">Deixe em branco para tocar no momento exato em que abrir.</p>
+        <p id="hintAlarmLead" class="hint">Toca apenas na abertura do 1º dia aberto do ciclo (dia 6). Vazio = no momento exato.</p>
       </div>
     </div>
   </section>
@@ -252,7 +252,7 @@
       hintDayLength: 'Padrão do ARK: 60 min por dia, mas pode ser alterado nas configurações do servidor.',
       labelAlarmLead: 'Antecedência do alarme (min)',
       alarmLeadPlaceholder: 'Ex.: 5 (vazio = na abertura)',
-      hintAlarmLead: 'Deixe em branco para tocar no momento exato em que abrir.',
+      hintAlarmLead: 'Toca apenas na abertura do 1º dia aberto do ciclo (dia 6). Vazio = no momento exato.',
       waitingStatus: 'AGUARDANDO',
       waitingMessage: 'Informe o dia do servidor',
       waitingDetail: 'A primeira abertura foi no dia 6.',
@@ -264,8 +264,8 @@
       timerLabelClosed: 'Contagem até abrir (dia 6)',
       timerLabelOpen: 'Santuário aberto (ciclo atual)',
       timerLabelRinging: 'ALARME TOCANDO!',
-      alarmNoteExact: 'Alarme: no momento exato da abertura',
-      alarmNoteLead: (m) => `Alarme: ${m} min antes de abrir`,
+      alarmNoteExact: 'Alarme: no momento exato da abertura (dia 6)',
+      alarmNoteLead: (m) => `Alarme: ${m} min antes de abrir (dia 6)`,
       stopAlarm: 'Parar alarme',
       alarmOn: 'Som: Ligado',
       alarmOff: 'Som: Desligado',
@@ -291,7 +291,7 @@
       hintDayLength: 'ARK default is 60 min per day, though server settings can change it.',
       labelAlarmLead: 'Alarm lead time (min)',
       alarmLeadPlaceholder: 'e.g. 5 (blank = at opening)',
-      hintAlarmLead: 'Leave blank to ring at the exact moment it opens.',
+      hintAlarmLead: 'Rings only on the 1st open day of the cycle (day 6). Blank = at exact opening.',
       waitingStatus: 'WAITING',
       waitingMessage: 'Enter the server day',
       waitingDetail: 'The first opening was on day 6.',
@@ -303,8 +303,8 @@
       timerLabelClosed: 'Countdown to opening (day 6)',
       timerLabelOpen: 'Sanctuary open (current cycle)',
       timerLabelRinging: 'ALARM RINGING!',
-      alarmNoteExact: 'Alarm: at the exact opening time',
-      alarmNoteLead: (m) => `Alarm: ${m} min before opening`,
+      alarmNoteExact: 'Alarm: at exact opening time (day 6)',
+      alarmNoteLead: (m) => `Alarm: ${m} min before opening (day 6)`,
       stopAlarm: 'Stop alarm',
       alarmOn: 'Sound: On',
       alarmOff: 'Sound: Off',
@@ -508,6 +508,7 @@
     const cycleDay = ((day - 1) % 7) + 1;
     const position = cycleDay - 1;
     const isOpen = cycleDay === 6 || cycleDay === 7;
+    const isFirstOpenDay = cycleDay === 6;
     const daysUntilOpen = isOpen ? 0 : 6 - cycleDay;
     const nextOpenDay = day + daysUntilOpen;
     const realDaySec = getRealDaySeconds();
@@ -521,10 +522,13 @@
     if (isOpen) {
       els.timerLabel.textContent = isAlarmRinging ? t.timerLabelRinging : t.timerLabelOpen;
       els.countdown.textContent = '00:00:00';
-      const openKey = `open-${day}`;
-      if (leadMin === 0 && alarmTriggeredForKey !== openKey) {
-        alarmTriggeredForKey = openKey;
-        startAlarmLoop();
+      // Só dispara na abertura do 1º dia aberto do ciclo (dia 6), nunca no dia 7
+      if (isFirstOpenDay && leadMin === 0) {
+        const openKey = `open-day6-${day}`;
+        if (alarmTriggeredForKey !== openKey) {
+          alarmTriggeredForKey = openKey;
+          startAlarmLoop();
+        }
       }
     } else {
       const remainingInGameDays = Math.max(0, daysUntilOpen - frac);
